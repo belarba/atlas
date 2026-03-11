@@ -32,6 +32,7 @@ export default function Atlas() {
         onWorldChange={handleWorldChange}
         selectedCity={selectedCity}
         panelOpen={!!selectedCity}
+        store={store}
       />
       {selectedCity && world && (
         <EntryPanel

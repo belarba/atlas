@@ -21,7 +21,7 @@ function uid(prefix) {
 
 export default function useWorldStore() {
   const dataRef = useRef(loadStore());
-  const [, setVersion] = useState(0);
+  const [version, setVersion] = useState(0);
   const bump = () => setVersion(v => v + 1);
 
   const ensureWorld = useCallback((seed, worldName) => {
@@ -157,5 +157,5 @@ export default function useWorldStore() {
     bump();
   }, [ensureWorld]);
 
-  return { getEntry, saveEntry, saveDossier, addFieldGuideItem, updateFieldGuideItem, addIllustration, addAccount, updateAccount, removeItem };
+  return { getEntry, saveEntry, saveDossier, addFieldGuideItem, updateFieldGuideItem, addIllustration, addAccount, updateAccount, removeItem, version };
 }

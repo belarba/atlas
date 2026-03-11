@@ -2,6 +2,9 @@ import { useState, useRef, useCallback } from 'react';
 import EntrySection from './EntrySection.jsx';
 import JournalEditor from './JournalEditor.jsx';
 import { T, W } from '../engine/worldgen.js';
+import { generateDiscovery } from '../engine/discoveries.js';
+import SketchPad from './SketchPad.jsx';
+import { downloadEntryCard } from './EntryCard.js';
 
 const CLASSIFICATIONS = ['ilha', 'floresta', 'cidade suspensa', 'deserto', 'montanha', 'arquipelago', 'ruina', 'outro'];
 const FIELD_KINDS = [
@@ -66,6 +69,7 @@ export default function EntryPanel({ city, world, store, onClose }) {
   const fileInputRef = useRef(null);
   const [editingNewFG, setEditingNewFG] = useState(false);
   const [editingNewAcc, setEditingNewAcc] = useState(false);
+  const [showSketchPad, setShowSketchPad] = useState(false);
 
   const biomeLabel = getBiomeLabel(world, city);
   const typeLabels = { capital: 'Capital', city: 'Cidade', town: 'Vila' };
@@ -95,6 +99,16 @@ export default function EntryPanel({ city, world, store, onClose }) {
     store.addAccount(world.seed, world.name, city.name, { kind });
     setEditingNewAcc(false);
   }, [store, world, city]);
+
+  const handleDiscover = useCallback(() => {
+    const biome = getBiomeLabel(world, city);
+    const discovery = generateDiscovery(world.seed, city.name, biome, entry.fieldGuide.items.length);
+    store.addFieldGuideItem(world.seed, world.name, city.name, {
+      kind: discovery.kind,
+      title: discovery.title,
+      body: discovery.body,
+    });
+  }, [world, city, entry, store]);
 
   const isEmpty = !entry.dossier.etymology && !entry.dossier.notes && !entry.dossier.classification
     && entry.fieldGuide.items.length === 0 && entry.illustrations.length === 0 && entry.accounts.length === 0;
@@ -136,7 +150,7 @@ export default function EntryPanel({ city, world, store, onClose }) {
             {city.name}
           </h2>
           <div style={{ fontSize: '10px', color: 'rgba(140,110,70,0.35)', fontFamily: 'monospace', marginTop: '6px' }}>
-            {city.x}, {city.y}
+            {city.x}, {city.y} (coordenadas aproximadas)
           </div>
         </div>
 
@@ -148,12 +162,12 @@ export default function EntryPanel({ city, world, store, onClose }) {
             border: '1px dashed rgba(160,130,80,0.2)',
             color: 'rgba(100,75,45,0.55)', fontSize: '12.5px', fontStyle: 'italic', lineHeight: '1.7',
           }}>
-            Este lugar ainda nao foi documentado. Comece pelo dossie — de um nome a etimologia, descreva o que encontrou.
+            Cheguei aqui ha pouco. Ainda nao tive tempo de anotar nada — mas tenho um pressentimento sobre este lugar.
           </div>
         )}
 
         {/* Dossier */}
-        <EntrySection title="Dossie" icon="◈" defaultOpen={true}>
+        <EntrySection title="Dossie do Explorador" icon="◈" defaultOpen={true}>
           <div style={{ marginBottom: '14px' }}>
             <label style={{ fontSize: '10px', color: 'rgba(140,110,70,0.45)', letterSpacing: '1px', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
               Etimologia
@@ -161,7 +175,7 @@ export default function EntryPanel({ city, world, store, onClose }) {
             <JournalEditor
               value={entry.dossier.etymology}
               onChange={v => handleDossierChange('etymology', v)}
-              placeholder="De onde vem este nome..."
+              placeholder="Origem do nome (segundo os locais, pelo menos)"
               multiline={false}
               style={{ fontStyle: 'italic', fontSize: '14px' }}
             />
@@ -198,13 +212,13 @@ export default function EntryPanel({ city, world, store, onClose }) {
             <JournalEditor
               value={entry.dossier.notes}
               onChange={v => handleDossierChange('notes', v)}
-              placeholder="O que se sabe sobre este lugar..."
+              placeholder="Anotacoes de campo (escritas com pressa)"
             />
           </div>
         </EntrySection>
 
         {/* Field Guide */}
-        <EntrySection title="Guia de Campo" icon="❧" defaultOpen={entry.fieldGuide.items.length > 0} count={entry.fieldGuide.items.length}>
+        <EntrySection title="Guia de Campo (Nao Oficial)" icon="❧" defaultOpen={entry.fieldGuide.items.length > 0} count={entry.fieldGuide.items.length}>
           {entry.fieldGuide.items.map(item => (
             <div key={item.id} style={{
               marginBottom: '14px', padding: '12px',
@@ -239,17 +253,29 @@ export default function EntryPanel({ city, world, store, onClose }) {
               <JournalEditor
                 value={item.title}
                 onChange={v => store.updateFieldGuideItem(world.seed, world.name, city.name, item.id, { title: v })}
-                placeholder="Nome da especie ou fenomeno..."
+                placeholder="Como decidi chamar isto..."
                 multiline={false}
                 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '4px' }}
               />
               <JournalEditor
                 value={item.body}
                 onChange={v => store.updateFieldGuideItem(world.seed, world.name, city.name, item.id, { body: v })}
-                placeholder="Descreva o que observou..."
+                placeholder="O que vi... ou penso ter visto"
               />
             </div>
           ))}
+
+          <button
+            onClick={handleDiscover}
+            style={{
+              padding: '10px 14px', borderRadius: '5px', fontSize: '11px', cursor: 'pointer',
+              background: 'rgba(122,92,184,0.08)', border: '1px solid rgba(122,92,184,0.2)',
+              color: 'rgba(90,60,150,0.7)', fontFamily: 'Georgia, serif', fontStyle: 'italic',
+              width: '100%', textAlign: 'left', marginBottom: '8px',
+            }}
+          >
+            Explorar os arredores...
+          </button>
 
           {editingNewFG ? (
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -269,7 +295,7 @@ export default function EntryPanel({ city, world, store, onClose }) {
                 onClick={() => setEditingNewFG(false)}
                 style={{ padding: '6px 12px', borderRadius: '4px', fontSize: '11px', cursor: 'pointer', background: 'none', border: '1px solid rgba(160,130,80,0.15)', color: 'rgba(100,75,45,0.4)' }}
               >
-                cancelar
+                pensando melhor, nao
               </button>
             </div>
           ) : (
@@ -282,13 +308,13 @@ export default function EntryPanel({ city, world, store, onClose }) {
                 width: '100%', textAlign: 'left',
               }}
             >
-              + registrar descoberta
+              juro que vi isto
             </button>
           )}
         </EntrySection>
 
         {/* Illustrations */}
-        <EntrySection title="Ilustracoes" icon="✎" count={entry.illustrations.length}>
+        <EntrySection title="Esbocos & Provas" icon="✎" count={entry.illustrations.length}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: entry.illustrations.length > 0 ? '12px' : 0 }}>
             {entry.illustrations.map(ill => (
               <div key={ill.id} style={{ position: 'relative', width: '100%' }}>
@@ -317,7 +343,7 @@ export default function EntryPanel({ city, world, store, onClose }) {
                     const updated = entry.illustrations.map(i => i.id === ill.id ? { ...i, caption: v } : i);
                     store.saveEntry(world.seed, world.name, city.name, { illustrations: updated });
                   }}
-                  placeholder="Legenda..."
+                  placeholder="O que isto supostamente mostra..."
                   multiline={false}
                   style={{ fontSize: '11px', fontStyle: 'italic', color: 'rgba(100,75,45,0.5)' }}
                 />
@@ -332,21 +358,44 @@ export default function EntryPanel({ city, world, store, onClose }) {
             onChange={handleImageUpload}
             style={{ display: 'none' }}
           />
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            style={{
-              padding: '8px 14px', borderRadius: '5px', fontSize: '11px', cursor: 'pointer',
-              background: 'rgba(160,130,80,0.06)', border: '1px dashed rgba(160,130,80,0.2)',
-              color: 'rgba(100,75,45,0.5)', fontFamily: 'Georgia, serif', fontStyle: 'italic',
-              width: '100%', textAlign: 'left',
-            }}
-          >
-            + adicionar ilustracao
-          </button>
+          {showSketchPad ? (
+            <SketchPad
+              onSave={(dataUrl) => {
+                store.addIllustration(world.seed, world.name, city.name, { dataUrl });
+                setShowSketchPad(false);
+              }}
+              onCancel={() => setShowSketchPad(false)}
+            />
+          ) : (
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <button
+                onClick={() => setShowSketchPad(true)}
+                style={{
+                  flex: 1, padding: '8px 14px', borderRadius: '5px', fontSize: '11px', cursor: 'pointer',
+                  background: 'rgba(160,130,80,0.06)', border: '1px dashed rgba(160,130,80,0.2)',
+                  color: 'rgba(100,75,45,0.5)', fontFamily: 'Georgia, serif', fontStyle: 'italic',
+                  textAlign: 'left',
+                }}
+              >
+                desenhar algo
+              </button>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                style={{
+                  flex: 1, padding: '8px 14px', borderRadius: '5px', fontSize: '11px', cursor: 'pointer',
+                  background: 'rgba(160,130,80,0.06)', border: '1px dashed rgba(160,130,80,0.2)',
+                  color: 'rgba(100,75,45,0.5)', fontFamily: 'Georgia, serif', fontStyle: 'italic',
+                  textAlign: 'left',
+                }}
+              >
+                + juntar prova visual
+              </button>
+            </div>
+          )}
         </EntrySection>
 
         {/* Accounts */}
-        <EntrySection title="Relatos" icon="❝" count={entry.accounts.length}>
+        <EntrySection title="Relatos (Credibilidade Variavel)" icon="❝" count={entry.accounts.length}>
           {entry.accounts.map(acc => (
             <div key={acc.id} style={{
               marginBottom: '14px', padding: '12px',
@@ -382,14 +431,14 @@ export default function EntryPanel({ city, world, store, onClose }) {
               <JournalEditor
                 value={acc.attribution}
                 onChange={v => store.updateAccount(world.seed, world.name, city.name, acc.id, { attribution: v })}
-                placeholder="Quem disse isso..."
+                placeholder="Alguem que pareceu saber do que falava..."
                 multiline={false}
                 style={{ fontStyle: 'italic', fontSize: '11px', color: 'rgba(140,110,70,0.5)', marginBottom: '4px' }}
               />
               <JournalEditor
                 value={acc.body}
                 onChange={v => store.updateAccount(world.seed, world.name, city.name, acc.id, { body: v })}
-                placeholder={acc.kind === 'quote' ? 'As palavras do explorador...' : acc.kind === 'legend' ? 'Conta-se que...' : 'Nota: ainda nao se sabe...'}
+                placeholder={acc.kind === 'quote' ? 'Juro que foram estas as palavras exatas...' : acc.kind === 'legend' ? 'Contaram-me (talvez em tom de brincadeira)...' : 'Nota mental: investigar isto melhor...'}
               />
             </div>
           ))}
@@ -412,7 +461,7 @@ export default function EntryPanel({ city, world, store, onClose }) {
                 onClick={() => setEditingNewAcc(false)}
                 style={{ padding: '6px 12px', borderRadius: '4px', fontSize: '11px', cursor: 'pointer', background: 'none', border: '1px solid rgba(160,130,80,0.15)', color: 'rgba(100,75,45,0.4)' }}
               >
-                cancelar
+                pensando melhor, nao
               </button>
             </div>
           ) : (
@@ -425,13 +474,28 @@ export default function EntryPanel({ city, world, store, onClose }) {
                 width: '100%', textAlign: 'left',
               }}
             >
-              + adicionar relato
+              + alguem me disse que...
             </button>
           )}
         </EntrySection>
 
         {/* Footer */}
-        <div style={{ padding: '20px 0 8px', textAlign: 'center' }}>
+        <div style={{ padding: '20px 0 8px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+          {!isEmpty && (
+            <button
+              onClick={() => downloadEntryCard({
+                cityName: city.name, cityType: city.type, biome: biomeLabel,
+                entry, worldSeed: world.seed, worldName: world.name,
+              })}
+              style={{
+                padding: '8px 18px', borderRadius: '5px', fontSize: '11px', cursor: 'pointer',
+                background: 'rgba(160,130,80,0.08)', border: '1px solid rgba(160,130,80,0.25)',
+                color: 'rgba(100,75,45,0.6)', fontFamily: 'Georgia, serif', fontStyle: 'italic',
+              }}
+            >
+              Gerar postal de campo
+            </button>
+          )}
           <span style={{ fontSize: '9px', color: 'rgba(140,110,70,0.25)', fontFamily: 'monospace' }}>
             SEED: {world.seed.toString(16).toUpperCase().padStart(6, '0')} · {city.name}
           </span>

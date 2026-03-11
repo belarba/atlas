@@ -19,7 +19,7 @@ const LEGEND = [
   { c: '#80ac52', l: 'Floresta' }, { c: '#9eaa6c', l: 'Highland' }, { c: '#b2a58e', l: 'Montanha' }, { c: '#ebe4d7', l: 'Neve' }
 ];
 
-export default function MapView({ onCitySelect, onWorldChange, selectedCity, panelOpen }) {
+export default function MapView({ onCitySelect, onWorldChange, selectedCity, panelOpen, store }) {
   const canvasRef = useRef(null), terrainRef = useRef(null), worldRef = useRef(null);
   const trRef = useRef({ x: 0, y: 0, scale: 1 }), dragRef = useRef(null), rafRef = useRef(null);
   const mouseDownPos = useRef(null);
@@ -29,10 +29,26 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
 
   const redraw = useCallback(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() =>
-      render(canvasRef.current, terrainRef.current, worldRef.current, trRef.current, selectedCity)
-    );
-  }, [selectedCity]);
+    rafRef.current = requestAnimationFrame(() => {
+      const w = worldRef.current;
+      let entryData = null;
+      if (w && store) {
+        entryData = {};
+        for (const city of w.cities) {
+          const e = store.getEntry(w.seed, city.name);
+          if (e) {
+            entryData[city.name] = {
+              hasFlora: e.fieldGuide.items.some(i => i.kind === 'flora'),
+              hasFauna: e.fieldGuide.items.some(i => i.kind === 'fauna'),
+              hasPhenomenon: e.fieldGuide.items.some(i => i.kind === 'phenomenon'),
+              documented: !!(e.dossier.etymology || e.dossier.notes || e.fieldGuide.items.length > 0),
+            };
+          }
+        }
+      }
+      render(canvasRef.current, terrainRef.current, w, trRef.current, selectedCity, entryData);
+    });
+  }, [selectedCity, store]);
 
   const resetView = useCallback(() => {
     const c = canvasRef.current; if (!c) return;
@@ -66,7 +82,7 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
     return () => { ro.disconnect(); canvas.removeEventListener('wheel', wheel); };
   }, []);
 
-  useEffect(() => { redraw(); }, [selectedCity, redraw]);
+  useEffect(() => { redraw(); }, [selectedCity, redraw, store?.version]);
 
   const zoom = d => {
     const c = canvasRef.current, cx = c.offsetWidth / 2, cy = c.offsetHeight / 2, t = trRef.current;
@@ -128,10 +144,10 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
       }}>
         <div>
           <div style={{ fontSize: '9.5px', letterSpacing: '4px', textTransform: 'uppercase', color: 'rgba(140,110,70,0.6)', marginBottom: '7px' }}>
-            ◆ Atlas dos Locais que Nao Existem
+            ◆ Atlas dos Locais que (Provavelmente) Nao Existem
           </div>
           <div style={{ fontSize: '28px', color: '#5a3818', fontStyle: 'italic', letterSpacing: '0.5px', minHeight: '36px' }}>
-            {loading ? <span style={{ fontSize: '18px', color: 'rgba(140,110,70,0.5)' }}>Gerando mundo...</span> : wname}
+            {loading ? <span style={{ fontSize: '18px', color: 'rgba(140,110,70,0.5)' }}>A preparar a expedicao...</span> : wname}
           </div>
         </div>
         <button
@@ -150,7 +166,7 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
           onMouseEnter={e => { e.target.style.borderColor = 'rgba(160,130,80,0.6)'; e.target.style.boxShadow = '0 2px 16px rgba(0,0,0,0.12)'; }}
           onMouseLeave={e => { e.target.style.borderColor = 'rgba(160,130,80,0.35)'; e.target.style.boxShadow = '0 2px 12px rgba(0,0,0,0.08)'; }}
         >
-          {loading ? '⟳  Gerando...' : '✦  Novo Mundo'}
+          {loading ? '⟳  Preparando...' : '✦  Outra Expedicao'}
         </button>
       </div>
 
@@ -178,7 +194,7 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
             {hoveredCity.name}
           </span>
           <span style={{ color: 'rgba(140,110,70,0.45)', fontSize: '9px', marginLeft: '6px' }}>
-            explorar
+            investigar
           </span>
         </div>
       )}
@@ -216,7 +232,7 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
 
       {/* Hint */}
       <div style={{ position: 'absolute', right: '22px', bottom: '20px', zIndex: 10, color: 'rgba(140,110,70,0.35)', fontSize: '10px', fontFamily: 'monospace' }}>
-        scroll → zoom · arrastar → mover · clique → explorar
+        scroll → aproximar · arrastar → navegar · clique → investigar
       </div>
 
       {/* Loading overlay — warm */}
@@ -226,7 +242,7 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
           background: '#f4ede0', flexDirection: 'column', gap: '18px'
         }}>
           <div style={{ fontSize: '11px', letterSpacing: '5px', textTransform: 'uppercase', color: 'rgba(140,110,70,0.5)', animation: 'pulse 1.5s infinite' }}>
-            ◆ Gerando Mundo ◆
+            ◆ O explorador prepara o mapa ◆
           </div>
           <style>{`@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}`}</style>
         </div>

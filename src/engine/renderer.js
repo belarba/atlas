@@ -1,6 +1,12 @@
 import { xorshift, makePerlin, fbm } from './noise.js';
 import { W, H, T, biome } from './worldgen.js';
 
+function hashName(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  return h >>> 0;
+}
+
 /* ══════════════════════════════════════════
    TERRAIN CANVAS (pre-rendered offscreen)
    Botanical illustration style — light, warm
@@ -232,9 +238,46 @@ export function drawCompass(ctx, x, y, r) {
 }
 
 /* ══════════════════════════════════════════
+   DOODLE ICONS — field guide annotations
+══════════════════════════════════════════ */
+function drawLeafDoodle(ctx, x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(4, -6, 0, -12);
+  ctx.quadraticCurveTo(-4, -6, 0, 0);
+  ctx.fillStyle = 'rgba(74,140,92,0.5)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(45,90,40,0.4)'; ctx.lineWidth = 0.5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, -10); ctx.stroke();
+  ctx.restore();
+}
+
+function drawPawDoodle(ctx, x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(196,154,60,0.45)';
+  ctx.beginPath(); ctx.ellipse(0, 0, 3, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+  [[-2.5, -3], [0, -4], [2.5, -3]].forEach(([tx, ty]) => {
+    ctx.beginPath(); ctx.arc(tx, ty, 1.3, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawSparkDoodle(ctx, x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.strokeStyle = 'rgba(122,92,184,0.5)'; ctx.lineWidth = 0.7;
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 1.5, Math.sin(a) * 1.5);
+    ctx.lineTo(Math.cos(a) * 5, Math.sin(a) * 5);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ══════════════════════════════════════════
    MAIN RENDER — light parchment background
 ══════════════════════════════════════════ */
-export function render(canvas, terrain, world, tr, selectedCity) {
+export function render(canvas, terrain, world, tr, selectedCity, entryData) {
   if (!canvas || !terrain || !world) return;
   const ctx = canvas.getContext('2d'), cw = canvas.width, ch = canvas.height;
   const { x, y, scale } = tr;
@@ -250,11 +293,22 @@ export function render(canvas, terrain, world, tr, selectedCity) {
   drawTrees(ctx, world.ht, world.seed);
   drawMountains(ctx, world.ht, world.seed);
 
-  // Cities — sepia/warm ink style
+  // Cities — hand-drawn annotation style
   world.cities.forEach(({ x: cx, y: cy, name, type }) => {
     const isSelected = selectedCity && selectedCity.name === name;
     const cap = type === 'capital', city = type === 'city';
     const r = cap ? 4.5 : city ? 3.2 : 2;
+    const ed = entryData && entryData[name];
+
+    // Explored stamp — dashed ring on documented cities
+    if (ed && ed.documented) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(160,100,30,0.25)';
+      ctx.setLineDash([2, 2]); ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
 
     if (isSelected) {
       ctx.beginPath(); ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
@@ -267,12 +321,29 @@ export function render(canvas, terrain, world, tr, selectedCity) {
     ctx.fillStyle = cap ? '#c08830' : city ? '#8a7560' : '#a09080'; ctx.fill();
     ctx.strokeStyle = 'rgba(60,42,20,0.5)'; ctx.lineWidth = 0.7; ctx.stroke();
 
-    const fs = cap ? 11 : city ? 9 : 7.5;
+    // Tilted hand-written label
+    const nameHash = hashName(name);
+    const labelRng = xorshift(nameHash);
+    const tilt = (labelRng() - 0.45) * 0.1;
+    const fsSeed = labelRng();
+    const fs = (cap ? 11 : city ? 9 : 7.5) + (fsSeed - 0.5) * 0.8;
     ctx.font = `${cap ? '600 italic' : '400'} ${fs}px Georgia,serif`;
     const lx2 = cx + r + 4, ly2 = cy + fs * 0.35;
-    ctx.strokeStyle = 'rgba(244,237,224,0.8)'; ctx.lineWidth = 2.5; ctx.strokeText(name, lx2, ly2);
+
+    ctx.save(); ctx.translate(lx2, ly2); ctx.rotate(tilt);
+    ctx.strokeStyle = 'rgba(244,237,224,0.8)'; ctx.lineWidth = 2.5; ctx.strokeText(name, 0, 0);
     ctx.fillStyle = isSelected ? '#6a4420' : (cap ? '#5a3818' : '#6a5a48');
-    ctx.fillText(name, lx2, ly2);
+    ctx.fillText(name, 0, 0);
+    ctx.restore();
+
+    // Doodle icons for field guide entries
+    if (ed) {
+      let doodleY = cy + r + 10;
+      const doodleX = cx + 2;
+      if (ed.hasFlora) { drawLeafDoodle(ctx, doodleX, doodleY, 0.7); doodleY += 10; }
+      if (ed.hasFauna) { drawPawDoodle(ctx, doodleX, doodleY, 0.7); doodleY += 10; }
+      if (ed.hasPhenomenon) { drawSparkDoodle(ctx, doodleX, doodleY, 0.7); }
+    }
   });
 
   ctx.restore();
