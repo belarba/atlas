@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 
 const COLORS = [
-  '#3a2510', '#8a5a30', '#4a8c5c', '#c49a3c', '#7a5cb8', '#b04040',
+  '#222222', '#CC3333', '#2EA84A', '#FFB830', '#4466AA', '#E850E8',
 ];
 const WIDTHS = [1, 3, 6];
-const BG = '#faf8f0';
+const BG = '#FFFFFF';
 
 export default function SketchPad({ onSave, onCancel }) {
   const canvasRef = useRef(null);
@@ -78,8 +78,9 @@ export default function SketchPad({ onSave, onCancel }) {
         height={400}
         style={{
           width: '100%', aspectRatio: '3/2', display: 'block',
-          borderRadius: '6px', border: '1px solid rgba(160,130,80,0.2)',
+          borderRadius: '10px', border: '3px solid #222',
           cursor: isErasing ? 'cell' : 'crosshair',
+          boxShadow: '3px 3px 0 rgba(0,0,0,0.1)',
         }}
         onMouseDown={startDraw}
         onMouseMove={draw}
@@ -90,24 +91,25 @@ export default function SketchPad({ onSave, onCancel }) {
       {/* Toolbar */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap',
-        padding: '10px 0 6px', borderBottom: '1px solid rgba(160,130,80,0.1)',
+        padding: '10px 0 6px', borderBottom: '2px solid #EEE',
       }}>
         {/* Colors */}
-        <div style={{ display: 'flex', gap: '4px' }}>
+        <div style={{ display: 'flex', gap: '5px' }}>
           {COLORS.map(c => (
             <button
               key={c}
               onClick={() => { setColor(c); setIsErasing(false); }}
               style={{
-                width: '18px', height: '18px', borderRadius: '50%', border: 'none', cursor: 'pointer',
-                background: c, outline: !isErasing && color === c ? '2px solid rgba(160,130,80,0.5)' : 'none',
-                outlineOffset: '2px',
+                width: '22px', height: '22px', borderRadius: '50%',
+                border: !isErasing && color === c ? '3px solid #222' : '2px solid #CCC',
+                cursor: 'pointer', background: c, padding: 0,
+                boxShadow: !isErasing && color === c ? '0 0 0 2px #FFE44D' : 'none',
               }}
             />
           ))}
         </div>
 
-        <div style={{ width: '1px', height: '16px', background: 'rgba(160,130,80,0.15)' }} />
+        <div style={{ width: '2px', height: '18px', background: '#DDD' }} />
 
         {/* Widths */}
         <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
@@ -116,23 +118,25 @@ export default function SketchPad({ onSave, onCancel }) {
               key={w}
               onClick={() => setLineWidth(w)}
               style={{
-                width: `${10 + w * 3}px`, height: `${10 + w * 3}px`,
-                borderRadius: '50%', border: 'none', cursor: 'pointer', padding: 0,
-                background: !isErasing && lineWidth === w ? 'rgba(160,130,80,0.4)' : 'rgba(160,130,80,0.15)',
+                width: `${12 + w * 3}px`, height: `${12 + w * 3}px`,
+                borderRadius: '50%', border: '2px solid #222', cursor: 'pointer', padding: 0,
+                background: !isErasing && lineWidth === w ? '#FFE44D' : '#F5F5F5',
               }}
             />
           ))}
         </div>
 
-        <div style={{ width: '1px', height: '16px', background: 'rgba(160,130,80,0.15)' }} />
+        <div style={{ width: '2px', height: '18px', background: '#DDD' }} />
 
         {/* Eraser */}
         <button
           onClick={() => setIsErasing(!isErasing)}
           style={{
-            padding: '3px 8px', borderRadius: '4px', fontSize: '10px', cursor: 'pointer',
-            background: isErasing ? 'rgba(160,130,80,0.15)' : 'transparent',
-            border: '1px solid rgba(160,130,80,0.2)', color: 'rgba(100,75,45,0.5)',
+            padding: '4px 10px', borderRadius: '6px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer',
+            background: isErasing ? '#FFE44D' : '#FFF',
+            border: `2px solid ${isErasing ? '#E0C030' : '#DDD'}`,
+            color: isErasing ? '#8B6800' : '#888',
+            fontFamily: "'Comic Sans MS', cursive",
           }}
         >
           borracha
@@ -142,8 +146,9 @@ export default function SketchPad({ onSave, onCancel }) {
         <button
           onClick={clearCanvas}
           style={{
-            padding: '3px 8px', borderRadius: '4px', fontSize: '10px', cursor: 'pointer',
-            background: 'transparent', border: '1px solid rgba(180,80,60,0.2)', color: 'rgba(180,80,60,0.4)',
+            padding: '4px 10px', borderRadius: '6px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer',
+            background: '#FFF', border: '2px solid #FF8888', color: '#CC3333',
+            fontFamily: "'Comic Sans MS', cursive",
           }}
         >
           limpar
@@ -155,9 +160,9 @@ export default function SketchPad({ onSave, onCancel }) {
         <button
           onClick={onCancel}
           style={{
-            flex: 1, padding: '8px', borderRadius: '5px', fontSize: '11px', cursor: 'pointer',
-            background: 'transparent', border: '1px solid rgba(160,130,80,0.2)',
-            color: 'rgba(100,75,45,0.5)', fontFamily: 'Georgia, serif', fontStyle: 'italic',
+            flex: 1, padding: '9px', borderRadius: '8px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer',
+            background: '#F5F5F5', border: '2px solid #DDD',
+            color: '#888', fontFamily: "'Comic Sans MS', cursive",
           }}
         >
           pensando melhor, nao
@@ -165,12 +170,13 @@ export default function SketchPad({ onSave, onCancel }) {
         <button
           onClick={handleSave}
           style={{
-            flex: 1, padding: '8px', borderRadius: '5px', fontSize: '11px', cursor: 'pointer',
-            background: 'rgba(74,140,92,0.1)', border: '1px solid rgba(74,140,92,0.3)',
-            color: 'rgba(50,100,60,0.7)', fontFamily: 'Georgia, serif', fontStyle: 'italic',
+            flex: 1, padding: '9px', borderRadius: '8px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer',
+            background: '#2EA84A', border: '2px solid #228B3A',
+            color: '#FFF', fontFamily: "'Comic Sans MS', cursive",
+            boxShadow: '2px 2px 0 rgba(0,0,0,0.1)',
           }}
         >
-          guardar esboço
+          guardar esboco
         </button>
       </div>
     </div>

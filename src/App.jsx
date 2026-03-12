@@ -26,7 +26,7 @@ export default function Atlas() {
   }, []);
 
   return (
-    <div style={{ width: '100vw', height: '100vh', background: '#f4ede0', position: 'relative', overflow: 'hidden', fontFamily: 'Georgia, serif' }}>
+    <div style={{ width: '100vw', height: '100vh', background: '#F0F5FA', position: 'relative', overflow: 'hidden', fontFamily: "'Comic Sans MS', cursive, sans-serif" }}>
       <MapView
         onCitySelect={handleCitySelect}
         onWorldChange={handleWorldChange}

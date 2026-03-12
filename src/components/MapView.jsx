@@ -15,8 +15,8 @@ function hitTestCity(screenX, screenY, transform, cities) {
 }
 
 const LEGEND = [
-  { c: '#8eb2c3', l: 'Oceano' }, { c: '#b6d4dc', l: 'Costa' }, { c: '#a8c378', l: 'Planicie' },
-  { c: '#80ac52', l: 'Floresta' }, { c: '#9eaa6c', l: 'Highland' }, { c: '#b2a58e', l: 'Montanha' }, { c: '#ebe4d7', l: 'Neve' }
+  { c: '#2868B0', l: 'Oceano' }, { c: '#50B4D8', l: 'Costa' }, { c: '#6EC34B', l: 'Planicie' },
+  { c: '#2D9B41', l: 'Floresta' }, { c: '#87B337', l: 'Highland' }, { c: '#B08760', l: 'Montanha' }, { c: '#F0ECE5', l: 'Neve' }
 ];
 
 export default function MapView({ onCitySelect, onWorldChange, selectedCity, panelOpen, store }) {
@@ -133,21 +133,27 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
       width: panelOpen ? '58%' : '100%', height: '100%',
       position: 'relative', overflow: 'hidden',
       transition: 'width 0.3s ease',
-      fontFamily: 'Georgia, serif',
+      fontFamily: "'Comic Sans MS', cursive, sans-serif",
     }}>
-      {/* Top bar — warm parchment gradient */}
+      {/* Top bar — bright cartoon gradient */}
       <div style={{
         position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, pointerEvents: 'none',
-        padding: '22px 26px 72px',
-        background: 'linear-gradient(to bottom, rgba(244,237,224,0.95) 0%, rgba(244,237,224,0) 100%)',
+        padding: '18px 22px 72px',
+        background: 'linear-gradient(to bottom, rgba(240,245,250,0.95) 0%, rgba(240,245,250,0) 100%)',
         display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between'
       }}>
         <div>
-          <div style={{ fontSize: '9.5px', letterSpacing: '4px', textTransform: 'uppercase', color: 'rgba(140,110,70,0.6)', marginBottom: '7px' }}>
-            ◆ Atlas dos Locais que (Provavelmente) Nao Existem
+          <div style={{
+            fontSize: '10px', letterSpacing: '3px', textTransform: 'uppercase',
+            color: '#CC3333', fontWeight: 'bold', marginBottom: '5px',
+          }}>
+            ★ Atlas dos Locais que (Provavelmente) Nao Existem
           </div>
-          <div style={{ fontSize: '28px', color: '#5a3818', fontStyle: 'italic', letterSpacing: '0.5px', minHeight: '36px' }}>
-            {loading ? <span style={{ fontSize: '18px', color: 'rgba(140,110,70,0.5)' }}>A preparar a expedicao...</span> : wname}
+          <div style={{
+            fontSize: '30px', color: '#222', fontWeight: 'bold', letterSpacing: '0.5px', minHeight: '36px',
+            textShadow: '2px 2px 0 rgba(255,255,255,0.8)',
+          }}>
+            {loading ? <span style={{ fontSize: '18px', color: '#888' }}>A preparar a expedicao...</span> : wname}
           </div>
         </div>
         <button
@@ -156,17 +162,18 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
             loadWorld(Math.floor(Math.random() * 0xFFFFFF));
           }}
           style={{
-            pointerEvents: 'all', padding: '11px 22px',
-            background: 'rgba(244,237,224,0.9)', border: '1px solid rgba(160,130,80,0.35)',
-            borderRadius: '8px', color: '#7a5a30', cursor: 'pointer', fontSize: '11.5px',
-            letterSpacing: '1.8px', textTransform: 'uppercase',
-            boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
-            transition: 'border-color 0.2s, box-shadow 0.2s'
+            pointerEvents: 'all', padding: '12px 24px',
+            background: '#FF4D4D', border: '3px solid #CC3333',
+            borderRadius: '12px', color: '#FFF', cursor: 'pointer', fontSize: '12px',
+            fontWeight: 'bold', letterSpacing: '1.5px', textTransform: 'uppercase',
+            boxShadow: '0 3px 0 #AA2222, 0 4px 12px rgba(0,0,0,0.15)',
+            transition: 'transform 0.1s, box-shadow 0.1s',
+            fontFamily: "'Comic Sans MS', cursive, sans-serif",
           }}
-          onMouseEnter={e => { e.target.style.borderColor = 'rgba(160,130,80,0.6)'; e.target.style.boxShadow = '0 2px 16px rgba(0,0,0,0.12)'; }}
-          onMouseLeave={e => { e.target.style.borderColor = 'rgba(160,130,80,0.35)'; e.target.style.boxShadow = '0 2px 12px rgba(0,0,0,0.08)'; }}
+          onMouseEnter={e => { e.target.style.transform = 'translateY(-1px)'; e.target.style.boxShadow = '0 4px 0 #AA2222, 0 6px 16px rgba(0,0,0,0.2)'; }}
+          onMouseLeave={e => { e.target.style.transform = 'translateY(0)'; e.target.style.boxShadow = '0 3px 0 #AA2222, 0 4px 12px rgba(0,0,0,0.15)'; }}
         >
-          {loading ? '⟳  Preparando...' : '✦  Outra Expedicao'}
+          {loading ? '⟳  Preparando...' : '★  Outra Expedicao'}
         </button>
       </div>
 
@@ -180,69 +187,74 @@ export default function MapView({ onCitySelect, onWorldChange, selectedCity, pan
         onMouseLeave={() => { dragRef.current = null; mouseDownPos.current = null; setHoveredCity(null); }}
       />
 
-      {/* City tooltip — warm style */}
+      {/* City tooltip — bright cartoon style */}
       {hoveredCity && !dragRef.current && (
         <div style={{
           position: 'absolute',
           left: tooltipPos.x + 14, top: tooltipPos.y - 8,
-          background: 'rgba(250,244,232,0.95)', padding: '5px 10px',
-          borderRadius: '5px', border: '1px solid rgba(160,130,80,0.3)',
+          background: '#FFE44D', padding: '6px 12px',
+          borderRadius: '8px', border: '2px solid #222',
           pointerEvents: 'none', zIndex: 15,
-          boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+          boxShadow: '3px 3px 0 rgba(0,0,0,0.15)',
         }}>
-          <span style={{ color: '#5a3818', fontSize: '11px', fontFamily: 'Georgia, serif' }}>
+          <span style={{ color: '#222', fontSize: '12px', fontWeight: 'bold', fontFamily: "'Comic Sans MS', cursive" }}>
             {hoveredCity.name}
           </span>
-          <span style={{ color: 'rgba(140,110,70,0.45)', fontSize: '9px', marginLeft: '6px' }}>
-            investigar
+          <span style={{ color: '#CC3333', fontSize: '10px', marginLeft: '6px', fontWeight: 'bold' }}>
+            investigar!
           </span>
         </div>
       )}
 
-      {/* Zoom controls — warm */}
-      <div style={{ position: 'absolute', right: '22px', bottom: '72px', zIndex: 10, display: 'flex', flexDirection: 'column', gap: '5px' }}>
+      {/* Zoom controls — colorful cartoon buttons */}
+      <div style={{ position: 'absolute', right: '22px', bottom: '72px', zIndex: 10, display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {[['+', 1], ['\u2212', -1]].map(([l, d]) => (
           <button key={d} onClick={() => zoom(d)} style={{
-            width: '38px', height: '38px', background: 'rgba(250,244,232,0.9)',
-            border: '1px solid rgba(160,130,80,0.3)', borderRadius: '8px', color: '#7a5a30',
-            fontSize: '20px', lineHeight: '1', cursor: 'pointer',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)', transition: 'border-color 0.15s'
+            width: '42px', height: '42px', background: '#FFF',
+            border: '3px solid #222', borderRadius: '10px', color: '#222',
+            fontSize: '22px', fontWeight: 'bold', lineHeight: '1', cursor: 'pointer',
+            boxShadow: '2px 2px 0 rgba(0,0,0,0.15)', transition: 'transform 0.1s',
+            fontFamily: "'Comic Sans MS', cursive",
           }}
-            onMouseEnter={e => e.target.style.borderColor = 'rgba(160,130,80,0.55)'}
-            onMouseLeave={e => e.target.style.borderColor = 'rgba(160,130,80,0.3)'}
+            onMouseEnter={e => { e.target.style.transform = 'scale(1.08)'; e.target.style.background = '#FFE44D'; }}
+            onMouseLeave={e => { e.target.style.transform = 'scale(1)'; e.target.style.background = '#FFF'; }}
           >{l}</button>
         ))}
       </div>
 
-      {/* Legend — warm */}
+      {/* Legend — bright cartoon colors */}
       <div style={{
         position: 'absolute', left: '18px', bottom: '18px', zIndex: 10,
-        display: 'flex', flexWrap: 'wrap', gap: '7px 13px', alignItems: 'center',
-        background: 'rgba(250,244,232,0.9)', padding: '9px 15px', borderRadius: '9px',
-        border: '1px solid rgba(160,130,80,0.25)',
-        boxShadow: '0 2px 12px rgba(0,0,0,0.08)'
+        display: 'flex', flexWrap: 'wrap', gap: '8px 14px', alignItems: 'center',
+        background: 'rgba(255,255,255,0.92)', padding: '10px 16px', borderRadius: '12px',
+        border: '2px solid #222',
+        boxShadow: '3px 3px 0 rgba(0,0,0,0.12)'
       }}>
         {LEGEND.map(({ c, l }) => (
           <div key={l} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <div style={{ width: '10px', height: '10px', borderRadius: '2px', background: c, border: '1px solid rgba(0,0,0,0.08)', flexShrink: 0 }} />
-            <span style={{ color: 'rgba(100,75,45,0.6)', fontSize: '10px' }}>{l}</span>
+            <div style={{ width: '12px', height: '12px', borderRadius: '3px', background: c, border: '1.5px solid #222', flexShrink: 0 }} />
+            <span style={{ color: '#333', fontSize: '10px', fontWeight: 'bold' }}>{l}</span>
           </div>
         ))}
       </div>
 
       {/* Hint */}
-      <div style={{ position: 'absolute', right: '22px', bottom: '20px', zIndex: 10, color: 'rgba(140,110,70,0.35)', fontSize: '10px', fontFamily: 'monospace' }}>
+      <div style={{ position: 'absolute', right: '22px', bottom: '20px', zIndex: 10, color: 'rgba(40,40,60,0.4)', fontSize: '10px', fontWeight: 'bold', fontFamily: 'monospace' }}>
         scroll → aproximar · arrastar → navegar · clique → investigar
       </div>
 
-      {/* Loading overlay — warm */}
+      {/* Loading overlay — cartoon */}
       {!ready && (
         <div style={{
           position: 'absolute', inset: 0, zIndex: 20, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: '#f4ede0', flexDirection: 'column', gap: '18px'
+          background: '#F0F5FA', flexDirection: 'column', gap: '18px'
         }}>
-          <div style={{ fontSize: '11px', letterSpacing: '5px', textTransform: 'uppercase', color: 'rgba(140,110,70,0.5)', animation: 'pulse 1.5s infinite' }}>
-            ◆ O explorador prepara o mapa ◆
+          <div style={{
+            fontSize: '14px', letterSpacing: '3px', textTransform: 'uppercase',
+            color: '#CC3333', fontWeight: 'bold', animation: 'pulse 1.5s infinite',
+            fontFamily: "'Comic Sans MS', cursive",
+          }}>
+            ★ O explorador prepara o mapa ★
           </div>
           <style>{`@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}`}</style>
         </div>

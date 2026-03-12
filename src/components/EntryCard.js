@@ -29,24 +29,24 @@ export async function downloadEntryCard({ cityName, cityType, biome, entry, worl
   canvas.width = CW; canvas.height = CH;
   const ctx = canvas.getContext('2d');
 
-  // Background
-  ctx.fillStyle = '#f4ede0';
+  // Background — bright white
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, CW, CH);
 
-  // Borders
-  ctx.strokeStyle = 'rgba(160,130,80,0.3)'; ctx.lineWidth = 2;
-  ctx.strokeRect(12, 12, CW - 24, CH - 24);
-  ctx.strokeStyle = 'rgba(160,130,80,0.12)'; ctx.lineWidth = 0.5;
-  ctx.strokeRect(18, 18, CW - 36, CH - 36);
+  // Bold borders — thick black cartoon outline
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, CW - 16, CH - 16);
+  ctx.strokeStyle = '#FFB830'; ctx.lineWidth = 2;
+  ctx.strokeRect(14, 14, CW - 28, CH - 28);
 
-  // Atlas title
-  ctx.font = '9px monospace';
-  ctx.fillStyle = 'rgba(140,110,70,0.5)';
+  // Atlas title — bold red
+  ctx.font = "bold 10px 'Comic Sans MS', cursive, sans-serif";
+  ctx.fillStyle = '#CC3333';
   ctx.textAlign = 'center';
-  ctx.fillText('ATLAS DOS LOCAIS QUE (PROVAVELMENTE) NAO EXISTEM', CW / 2, 45);
+  ctx.fillText('★ ATLAS DOS LOCAIS QUE (PROVAVELMENTE) NAO EXISTEM ★', CW / 2, 42);
 
   // Illustration area
-  const illX = 40, illY = 75, illW = 260, illH = 340;
+  const illX = 40, illY = 70, illW = 260, illH = 340;
   if (entry.illustrations.length > 0) {
     try {
       const img = new Image();
@@ -57,7 +57,7 @@ export async function downloadEntryCard({ cityName, cityType, biome, entry, worl
       });
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(illX, illY, illW, illH, 6);
+      ctx.roundRect(illX, illY, illW, illH, 10);
       ctx.clip();
       const scale = Math.max(illW / img.width, illH / img.height);
       const dx = illX + (illW - img.width * scale) / 2;
@@ -67,24 +67,26 @@ export async function downloadEntryCard({ cityName, cityType, biome, entry, worl
     } catch {
       // fallback
     }
-    ctx.strokeStyle = 'rgba(160,130,80,0.3)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(illX, illY, illW, illH, 6); ctx.stroke();
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(illX, illY, illW, illH, 10); ctx.stroke();
   } else {
-    // Hatching fallback
+    // Colorful hatching fallback
     ctx.save();
-    ctx.beginPath(); ctx.roundRect(illX, illY, illW, illH, 6); ctx.clip();
-    ctx.strokeStyle = 'rgba(160,130,80,0.08)'; ctx.lineWidth = 0.5;
-    for (let i = 0; i < illW + illH; i += 8) {
+    ctx.beginPath(); ctx.roundRect(illX, illY, illW, illH, 10); ctx.clip();
+    ctx.fillStyle = '#F0F5FA';
+    ctx.fillRect(illX, illY, illW, illH);
+    ctx.strokeStyle = 'rgba(100,150,220,0.15)'; ctx.lineWidth = 1;
+    for (let i = 0; i < illW + illH; i += 10) {
       ctx.beginPath();
       ctx.moveTo(illX + Math.min(i, illW), illY + Math.max(0, i - illW));
       ctx.lineTo(illX + Math.max(0, i - illH), illY + Math.min(i, illH));
       ctx.stroke();
     }
     ctx.restore();
-    ctx.strokeStyle = 'rgba(160,130,80,0.2)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(illX, illY, illW, illH, 6); ctx.stroke();
-    ctx.font = 'italic 12px Georgia, serif';
-    ctx.fillStyle = 'rgba(140,110,70,0.3)'; ctx.textAlign = 'center';
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(illX, illY, illW, illH, 10); ctx.stroke();
+    ctx.font = "bold 14px 'Comic Sans MS', cursive";
+    ctx.fillStyle = '#BBB'; ctx.textAlign = 'center';
     ctx.fillText('(sem ilustracao)', illX + illW / 2, illY + illH / 2);
   }
 
@@ -92,23 +94,23 @@ export async function downloadEntryCard({ cityName, cityType, biome, entry, worl
   const textX = 330;
   ctx.textAlign = 'left';
 
-  ctx.font = 'italic 28px Georgia, serif';
-  ctx.fillStyle = '#3a2510';
+  ctx.font = "bold 30px 'Comic Sans MS', cursive";
+  ctx.fillStyle = '#222';
   ctx.fillText(cityName, textX, 110);
 
   const typeLabels = { capital: 'Capital', city: 'Cidade', town: 'Vila' };
-  ctx.font = '10px Georgia, serif';
-  ctx.fillStyle = 'rgba(140,110,70,0.5)';
+  ctx.font = "bold 11px 'Comic Sans MS', cursive";
+  ctx.fillStyle = '#888';
   ctx.fillText(`${typeLabels[cityType] || cityType} · ${biome}`, textX, 135);
 
-  // Separator
-  ctx.strokeStyle = 'rgba(160,130,80,0.2)'; ctx.lineWidth = 0.5;
-  ctx.beginPath(); ctx.moveTo(textX, 150); ctx.lineTo(textX + 420, 150); ctx.stroke();
+  // Separator — colorful line
+  ctx.strokeStyle = '#FFB830'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(textX, 148); ctx.lineTo(textX + 420, 148); ctx.stroke();
 
   // Field guide summary
   const items = entry.fieldGuide.items;
-  ctx.font = '12px Georgia, serif';
-  ctx.fillStyle = '#5a3818';
+  ctx.font = "bold 13px 'Comic Sans MS', cursive";
+  ctx.fillStyle = '#2EA84A';
   ctx.fillText(`Guia de Campo: ${items.length} registro${items.length !== 1 ? 's' : ''}`, textX, 175);
 
   const floraC = items.filter(i => i.kind === 'flora').length;
@@ -119,8 +121,8 @@ export async function downloadEntryCard({ cityName, cityType, biome, entry, worl
   if (faunaC) parts.push(`Fauna: ${faunaC}`);
   if (phenomC) parts.push(`Fenomenos: ${phenomC}`);
   if (parts.length > 0) {
-    ctx.font = '10px Georgia, serif';
-    ctx.fillStyle = 'rgba(100,75,45,0.5)';
+    ctx.font = "bold 10px 'Comic Sans MS', cursive";
+    ctx.fillStyle = '#888';
     ctx.fillText(parts.join(' · '), textX, 195);
   }
 
@@ -128,40 +130,40 @@ export async function downloadEntryCard({ cityName, cityType, biome, entry, worl
   let nextY = 225;
   if (items.length > 0) {
     const first = items[0];
-    ctx.font = 'italic 14px Georgia, serif';
-    ctx.fillStyle = '#5a3818';
+    ctx.font = "bold 15px 'Comic Sans MS', cursive";
+    ctx.fillStyle = '#222';
     ctx.fillText(truncate(first.title || '(sem titulo)', 40), textX, nextY);
     nextY += 22;
     if (first.body) {
-      ctx.font = '11px Georgia, serif';
-      ctx.fillStyle = 'rgba(100,75,45,0.6)';
-      nextY = wrapText(ctx, truncate(first.body, 200), textX, nextY, 420, 16, 4);
+      ctx.font = "12px 'Comic Sans MS', cursive";
+      ctx.fillStyle = '#666';
+      nextY = wrapText(ctx, truncate(first.body, 200), textX, nextY, 420, 17, 4);
       nextY += 8;
     }
   }
 
   // Dossier notes
   if (entry.dossier.notes) {
-    ctx.strokeStyle = 'rgba(160,130,80,0.12)'; ctx.lineWidth = 0.5;
+    ctx.strokeStyle = '#EEE'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(textX, nextY); ctx.lineTo(textX + 420, nextY); ctx.stroke();
     nextY += 16;
-    ctx.font = 'italic 11px Georgia, serif';
-    ctx.fillStyle = 'rgba(100,75,45,0.45)';
-    wrapText(ctx, truncate(entry.dossier.notes, 180), textX, nextY, 420, 15, 3);
+    ctx.font = "12px 'Comic Sans MS', cursive";
+    ctx.fillStyle = '#999';
+    wrapText(ctx, truncate(entry.dossier.notes, 180), textX, nextY, 420, 16, 3);
   }
 
-  // Footer
-  ctx.font = '9px monospace';
-  ctx.fillStyle = 'rgba(140,110,70,0.3)';
+  // Footer — bold
+  ctx.font = "bold 10px monospace";
+  ctx.fillStyle = '#BBB';
   ctx.textAlign = 'center';
   const seedHex = worldSeed.toString(16).toUpperCase().padStart(6, '0');
   ctx.fillText(`SEED: ${seedHex} · ${worldName} · ${cityName}`, CW / 2, CH - 28);
 
-  // Corner stamp
-  ctx.font = '24px Georgia, serif';
-  ctx.fillStyle = 'rgba(160,100,30,0.12)';
+  // Corner stamp — red star
+  ctx.font = "bold 26px 'Comic Sans MS', cursive";
+  ctx.fillStyle = '#FF4D4D';
   ctx.textAlign = 'right';
-  ctx.fillText('◆', CW - 30, CH - 22);
+  ctx.fillText('★', CW - 28, CH - 20);
 
   // Download
   const link = document.createElement('a');

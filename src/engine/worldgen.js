@@ -7,16 +7,16 @@ export const W = 420, H = 420;
 export const T = { sea: 0.355, sand: 0.405, low: 0.515, mid: 0.625, high: 0.725, rock: 0.825, snow: 0.895 };
 
 export const biome = h => {
-  if (h < 0.12) return [142, 178, 195];      // deep ocean — soft blue
-  if (h < T.sea) return [162, 198, 212];      // ocean — watercolor blue
-  if (h < T.sand - 0.025) return [182, 212, 220]; // shallow — pale aqua
-  if (h < T.sand) return [225, 210, 170];     // sand — warm golden
-  if (h < T.low) return [168, 195, 120];      // low grass — spring green
-  if (h < T.mid) return [128, 172, 82];       // forest — leaf green
-  if (h < T.high) return [158, 170, 108];     // highland — warm olive
-  if (h < T.rock) return [178, 165, 142];     // rock — sandstone
-  if (h < T.snow) return [205, 195, 178];     // high rock — pale stone
-  return [235, 228, 215];                     // snow/peak — cream white
+  if (h < 0.12) return [30, 90, 170];         // deep ocean — vivid blue
+  if (h < T.sea) return [50, 130, 200];        // ocean — bright blue
+  if (h < T.sand - 0.025) return [80, 180, 215]; // shallow — turquoise
+  if (h < T.sand) return [240, 215, 110];      // sand — warm yellow
+  if (h < T.low) return [110, 195, 75];        // low grass — bright green
+  if (h < T.mid) return [45, 155, 65];         // forest — rich green
+  if (h < T.high) return [135, 175, 55];       // highland — lime-olive
+  if (h < T.rock) return [175, 135, 95];       // rock — warm brown
+  if (h < T.snow) return [195, 170, 140];      // high rock — tan
+  return [245, 240, 235];                      // snow/peak — white
 };
 
 const SYL_A = ['Val', 'Mor', 'Eth', 'Kar', 'Sel', 'Wyn', 'Tor', 'Ash', 'Bel', 'Eld', 'Fal', 'Gal', 'Har', 'Ith', 'Nir', 'Ost'];
